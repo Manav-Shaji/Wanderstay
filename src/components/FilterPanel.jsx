@@ -87,6 +87,8 @@ function FilterPanel({
             value={filters[field.name]}
             onChange={onChange}
             placeholder={field.name === "minimumPrice" ? "₹ Min" : "₹ Max"}
+            aria-invalid={Boolean(priceRangeError)}
+            aria-describedby={priceRangeError ? "price-range-error" : undefined}
           />
         </div>
       ))}
@@ -100,7 +102,12 @@ function FilterPanel({
         <span>Show favourites only</span>
       </label>
       {priceRangeError && (
-        <p className="field-error filter-error" role="alert" aria-live="polite">
+        <p
+          id="price-range-error"
+          className="field-error filter-error"
+          role="alert"
+          aria-live="polite"
+        >
           {priceRangeError}
         </p>
       )}
