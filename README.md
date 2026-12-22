@@ -2,7 +2,8 @@
 
 Wanderstay is a React hotel discovery and booking assignment. Search and combine
 filters to explore a supplied set of stays, view property details, and try a
-booking form with room choices and coupon codes.
+booking form with room choices and coupon codes. It also includes local account
+profiles, stay management, a dashboard, featured properties, and a theme toggle.
 
 > **Simulated bookings only.** No real reservation is made, and this app is not
 > connected to hotel inventory or payments.
@@ -34,6 +35,9 @@ wanderstay/
 │   │   └── hotels.js
 │   ├── components/
 │   │   ├── Navbar.jsx
+│   │   ├── AccountPage.jsx
+│   │   ├── AdminDashboard.jsx
+│   │   ├── HotelEditor.jsx
 │   │   ├── HotelList.jsx
 │   │   ├── HotelCard.jsx
 │   │   ├── SearchPanel.jsx
@@ -44,8 +48,12 @@ wanderstay/
 │   │   ├── BookingSummary.jsx
 │   │   ├── BookingConfirmation.jsx
 │   │   ├── MyBookings.jsx
+│   │   ├── ProfilePage.jsx
+│   │   ├── ProtectedRoute.jsx
+│   │   ├── UserDashboard.jsx
 │   │   └── EmptyState.jsx
 │   └── utils/
+│       ├── localStorage.js
 │       ├── pricing.js
 │       ├── dates.js
 │       └── format.js
@@ -82,3 +90,10 @@ not stored as a second copy of the hotel data.
 Favourites and simulated bookings are saved in this browser's `localStorage`,
 so they can appear again after a refresh. This is only local demo data. It does
 not create a real reservation or protect data like an account or server would.
+
+Hotel changes, account profiles, the active account, and the selected theme are
+also saved in this browser. The first registered account receives the
+administrator role; later registrations are guests. Account credentials and
+roles are stored in browser storage, which is editable and not secure. Do not
+use real or reused passwords in this learning project. These account screens do
+not provide real identity verification or access control.

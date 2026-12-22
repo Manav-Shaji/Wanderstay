@@ -222,6 +222,7 @@ function BookingDialog({ hotel, onClose, children }) {
 
 function BookingForm({
   hotel,
+  currentUser,
   checkIn,
   checkOut,
   todayDate,
@@ -231,8 +232,8 @@ function BookingForm({
   onConfirm,
 }) {
   const [formValues, setFormValues] = useState({
-    guestName: "",
-    email: "",
+    guestName: currentUser?.fullName || "",
+    email: currentUser?.email || "",
     phone: "",
     numberOfGuests: "1",
     roomType: hotel.roomTypes[0],
