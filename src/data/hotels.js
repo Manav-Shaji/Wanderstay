@@ -13,6 +13,7 @@ const hotels = [
     maxGuests: 4,
     availableRooms: 5,
     isAvailable: true,
+    featured: true,
     description: "Relaxing resort with tropical gardens and coastal views.",
     image:
       "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=70",
@@ -49,6 +50,7 @@ const hotels = [
     maxGuests: 5,
     availableRooms: 3,
     isAvailable: true,
+    featured: true,
     description: "A scenic retreat surrounded by tea plantations.",
     image:
       "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=800&q=70",
@@ -85,6 +87,7 @@ const hotels = [
     maxGuests: 4,
     availableRooms: 2,
     isAvailable: true,
+    featured: true,
     description: "Heritage-style accommodation with traditional decor.",
     image:
       "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=70",

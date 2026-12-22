@@ -1,5 +1,4 @@
 import { useState } from "react";
-import hotels from "../data/hotels.js";
 import EmptyState from "./EmptyState.jsx";
 import FilterPanel from "./FilterPanel.jsx";
 import HotelCard from "./HotelCard.jsx";
@@ -17,11 +16,6 @@ const INITIAL_FILTERS = {
   sortBy: "recommended",
   showFavoritesOnly: false,
 };
-const CATEGORIES = ["All", ...new Set(hotels.map((hotel) => hotel.category))];
-const AMENITIES = [
-  "All",
-  ...new Set(hotels.map((hotel) => hotel.amenities).flat()),
-];
 
 // This function loads saved favourite ids while reporting invalid browser storage.
 function loadFavoriteIds() {
@@ -85,7 +79,7 @@ function compareHotels(firstHotel, secondHotel, sortBy) {
 }
 
 // This function returns a fresh, filtered and sorted list for the current render.
-function getSortedHotels(filters, favoriteIds, priceRangeError) {
+function getSortedHotels(hotels, filters, favoriteIds, priceRangeError) {
   return hotels
     .filter((hotel) =>
       hotelMatchesFilters(hotel, filters, favoriteIds, priceRangeError),
@@ -151,6 +145,7 @@ function HotelResults({
 }
 
 function HotelList({
+  hotels,
   checkIn,
   checkOut,
   todayDate,
@@ -159,7 +154,13 @@ function HotelList({
   onResetDates,
   onOpenDetails,
   onBook,
+  onActionMessage,
 }) {
+  const categories = ["All", ...new Set(hotels.map((hotel) => hotel.category))];
+  const amenities = [
+    "All",
+    ...new Set(hotels.flatMap((hotel) => hotel.amenities)),
+  ];
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [favoriteIds, setFavoriteIds] = useState(loadFavoriteIds);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -167,8 +168,14 @@ function HotelList({
   const [favoriteStorageError, setFavoriteStorageError] = useState("");
 
   const priceRangeError = getPriceRangeError(filters);
-  const sortedHotels = getSortedHotels(filters, favoriteIds, priceRangeError);
+  const sortedHotels = getSortedHotels(
+    hotels,
+    filters,
+    favoriteIds,
+    priceRangeError,
+  );
   const visibleHotels = sortedHotels.slice(0, visibleCount);
+  const featuredHotels = hotels.filter((hotel) => hotel.featured);
 
   // This handler saves a filter input and resets the load-more count.
   const handleFilterChange = (event) => {
@@ -190,6 +197,7 @@ function HotelList({
     const nextFavoriteIds = favoriteIds.includes(hotelId)
       ? favoriteIds.filter((savedId) => savedId !== hotelId)
       : [...favoriteIds, hotelId];
+    const hotel = hotels.find((item) => item.id === hotelId);
     setFavoriteIds(nextFavoriteIds);
     try {
       localStorage.setItem(
@@ -200,6 +208,13 @@ function HotelList({
     } catch (error) {
       console.error("Could not save favourites.", error);
       setFavoriteStorageError("Your favourites could not be saved in this browser.");
+    }
+    if (hotel) {
+      onActionMessage(
+        nextFavoriteIds.includes(hotelId)
+          ? `${hotel.name} added to favourites.`
+          : `${hotel.name} removed from favourites.`,
+      );
     }
   };
 
@@ -226,6 +241,28 @@ function HotelList({
         </div>
         <p>Explore a hand-picked collection of simulated stays across India.</p>
       </div>
+      {featuredHotels.length > 0 && (
+        <section className="featured-section" aria-labelledby="featured-heading">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">A few guest favourites</p>
+              <h2 id="featured-heading">Featured stays</h2>
+            </div>
+          </div>
+          <div className="hotel-grid">
+            {featuredHotels.map((hotel) => (
+              <HotelCard
+                key={hotel.id}
+                hotel={hotel}
+                isFavorite={favoriteIds.includes(hotel.id)}
+                onToggleFavorite={handleFavoriteToggle}
+                onOpenDetails={onOpenDetails}
+                onBook={onBook}
+              />
+            ))}
+          </div>
+        </section>
+      )}
       <SearchPanel
         search={filters.search}
         checkIn={checkIn}
@@ -239,8 +276,8 @@ function HotelList({
       />
       <FilterPanel
         filters={filters}
-        categories={CATEGORIES}
-        amenities={AMENITIES}
+        categories={categories}
+        amenities={amenities}
         priceRangeError={priceRangeError}
         isOpen={filtersOpen}
         onChange={handleFilterChange}
